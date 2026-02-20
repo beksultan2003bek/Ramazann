@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramazon Muborak - Saharlik va Iftorlik vaqtlari</title>
+    <meta name="theme-color" content="#1a2a3a">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-blue: #0a1928;
+            --islamic-green: #2d5a27;
+            --gold: #d4af37;
+            --gold-light: #f1c40f;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a1a2a 0%, #1a3a4a 100%);
+            color: var(--text-primary);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .stars, .twinkling, .clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
+        .stars {
+            background: #000 url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMiIgaGVpZ2h0PSIyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg==') repeat;
+            z-index: 0;
+            animation: starMove 100s linear infinite;
+        }
+
+        .twinkling {
+            background: transparent url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNCIgaGVpZ2h0PSI0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxjaXJjbGUgY3g9IjIiIGN5PSIyIiByPSIxIiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iMC41Ii8+PC9zdmc+') repeat;
+            z-index: 1;
+            animation: twinkle 4s ease-in-out infinite;
+        }
+
+        .clouds {
+            background: transparent url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjUwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjUiIHI9IjE1IiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iMC4xIi8+PC9zdmc+') repeat;
+            z-index: 2;
+            opacity: 0.4;
+            animation: cloudMove 50s linear infinite;
+        }
+
+        .moon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #f1c40f);
+            border-radius: 50%;
+            box-shadow: 0 0 50px var(--gold);
+            z-index: 3;
+            animation: moonGlow 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .moon::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 15px;
+            height: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 50%;
+        }
+
+        @keyframes starMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(-1000px); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes cloudMove {
+            from { transform: translateX(0); }
+            to { transform: translateX(-1000px); }
+        }
+
+        @keyframes moonGlow {
+            0%, 100% { box-shadow: 0 0 50px var(--gold); }
+            50% { box-shadow: 0 0 100px var(--gold-light); }
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Glassmorphism */
+        .glass-header, .glass-card, .glass-footer {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+        }
+
+        .glass-select {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .glass-select option {
+            background: #1a2a3a;
+            color: white;
+        }
+
+        /* Header */
+        .gold-gradient {
+            background: linear-gradient(135deg, #d4af37, #f1c40f, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+            animation: gradientFlow 3s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Location Section */
+        .location-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .location-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        .gold-icon {
+            color: var(--gold);
+            font-size: 1.5rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .region-selector {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Prayer Times */
+        .prayer-times {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .time-card {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .time-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .time-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .time-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .dua {
+            font-size: 1.2rem;
+            font-family: 'Traditional Arabic', serif;
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: var(--gold-light);
+        }
+
+        .dua-translation {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Countdown Section */
+        .countdown-section {
+            text-align: center;
+        }
+
+        .countdown-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--gold);
+        }
+
+        .countdown-timer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            font-size: 2rem;
+        }
+
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+
+        .countdown-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 10px var(--gold);
+            animation: pulse 2s ease-in-out infinite;
+            background: linear-gradient(135deg, #fff, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .countdown-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .countdown-separator {
+            font-size: 2.5rem;
+            color: var(--gold);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        /* Next Prayer */
+        .next-prayer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        .glass-footer {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .small-text {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .gold-gradient {
+                font-size: 1.8rem;
+            }
+
+            .prayer-times {
+                grid-template-columns: 1fr;
+            }
+
+            .countdown-timer {
+                gap: 10px;
+            }
+
+            .countdown-item {
+                min-width: 60px;
+            }
+
+            .countdown-value {
+                font-size: 1.8rem;
+            }
+
+            .moon {
+                width: 50px;
+                height: 50px;
+                top: 10px;
+                right: 10px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: var(--gold);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error Message */
+        .error-message {
+            color: #ff6b6b;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+    <div class="clouds"></div>
+    <div class="moon"></div>
+    
+    <div class="container">
+        <header class="glass-header">
+            <h1 class="gold-gradient">RAMAZON MUBORAK</h1>
+            <p class="subtitle">Saharlik va Iftorlik vaqtlari</p>
+        </header>
+
+        <main>
+            <!-- Location Section -->
+            <section class="location-section glass-card">
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt gold-icon"></i>
+                    <span id="location-name" class="location-text">Joylashuv aniqlanmoqda...</span>
+                </div>
+                
+                <!-- Region Dropdown (hidden by default) -->
+                <div id="region-selector" class="region-selector hidden">
+                    <select id="region-dropdown" class="glass-select">
+                        <option value="">Viloyatni tanlang</option>
+                        <option value="tashkent">Toshkent</option>
+                        <option value="samarkand">Samarqand</option>
+                        <option value="bukhara">Buxoro</option>
+                        <option value="andijan">Andijon</option>
+                        <option value="fergana">Farg'ona</option>
+                        <option value="namangan">Namangan</option>
+                        <option value="khiva">Xiva</option>
+                        <option value="nukus">Nukus</option>
+                        <option value="termiz">Termiz</option>
+                        <option value="qarshi">Qarshi</option>
+                        <option value="guliston">Guliston</option>
+                        <option value="jizzakh">Jizzax</option>
+                        <option value="navoiy">Navoiy</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Prayer Times Section -->
+            <section class="prayer-times glass-card">
+                <div class="time-card">
+                    <div class="time-label">
+                        <i class="fas fa-moon gold-icon"></i>
+                        <span>Saharlik (Fajr)</span>
+                    </div>
+                    <div class="time-value" id="fajr-time">--:--</div>
+                    <div class="dua" id="fajr-dua">
+                        نَوَيْتُ أَنْ أَصُومَ صَوْمَ شَهْرِ رَمَضَانَ مِنَ الْفَجْرِ إِلَى الْمَغْرِبِ خَالِصًا لِلَّهِ تَعَالَى
+                    </div>
+                    <div class="dua-translation">
+                        "Men Ramazon oyining ro'zasini subhdan to quyosh botguncha, ixlos bilan Alloh taolo uchun tutishga niyat qildim"
+                    </div>
+                </div>
+                
+                <div class="time-card">
+                    <div class="time-label">
+                        <i class="fas fa-sun gold-icon"></i>
+                        <span>Iftorlik (Maghrib)</span>
+                    </div>
+                    <div class="time-value" id="maghrib-time">--:--</div>
+                    <div class="dua" id="maghrib-dua">
+                        اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ
+                    </div>
+                    <div class="dua-translation">
+                        "Allohim, Sen uchun ro'za tutdim va Sening rizqing bilan iftor qildim"
+                    </div>
+                </div>
+            </section>
+
+            <!-- Countdown Section -->
+            <section class="countdown-section glass-card">
+                <h2 class="countdown-title" id="countdown-title">Saharlikka qolgan vaqt</h2>
+                <div class="countdown-timer" id="countdown-timer">
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="hours">00</span>
+                        <span class="countdown-label">Soat</span>
+                    </div>
+                    <div class="countdown-separator">:</div>
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="minutes">00</span>
+                        <span class="countdown-label">Daqiqa</span>
+                    </div>
+                    <div class="countdown-separator">:</div>
+                    <div class="countdown-item">
+                        <span class="countdown-value" id="seconds">00</span>
+                        <span class="countdown-label">Sekund</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Next Prayer Info -->
+            <section class="next-prayer glass-card">
+                <i class="fas fa-bell gold-icon"></i>
+                <span id="next-prayer-text">Keyingi vaqt: --</span>
+            </section>
+        </main>
+
+        <footer class="glass-footer">
+            <p>© 2024 Ramazon Muborak. Barcha huquqlar himoyalangan.</p>
+            <p class="small-text">Vaqtlar Aladhan API orqali aniqlandi</p>
+        </footer>
+    </div>
+
+    <!-- Audio element for Azan -->
+    <audio id="azan-audio" preload="auto">
+        <source src="https://www.islamcan.com/audio/azan/azan1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Main Application Script
+        class RamazonApp {
+            constructor() {
+                this.latitude = null;
+                this.longitude = null;
+                this.locationName = 'Noma'lum joy';
+                this.fajrTime = null;
+                this.maghribTime = null;
+                this.countdownInterval = null;
+                self = this;
+
+                // DOM Elements
+                this.locationSpan = document.getElementById('location-name');
+                this.regionSelector = document.getElementById('region-selector');
+                this.regionDropdown = document.getElementById('region-dropdown');
+                this.fajrElement = document.getElementById('fajr-time');
+                this.maghribElement = document.getElementById('maghrib-time');
+                this.hoursElement = document.getElementById('hours');
+                this.minutesElement = document.getElementById('minutes');
+                this.secondsElement = document.getElementById('seconds');
+                this.countdownTitle = document.getElementById('countdown-title');
+                this.nextPrayerText = document.getElementById('next-prayer-text');
+                this.azanAudio = document.getElementById('azan-audio');
+
+                // Region coordinates (fallback)
+                this.regions = {
+                    tashkent: { lat: 41.2995, lon: 69.2401, name: 'Toshkent' },
+                    samarkand: { lat: 39.6542, lon: 66.9597, name: 'Samarqand' },
+                    bukhara: { lat: 39.7747, lon: 64.4286, name: 'Buxoro' },
+                    andijan: { lat: 40.7821, lon: 72.3442, name: 'Andijon' },
+                    fergana: { lat: 40.3864, lon: 71.7864, name: "Farg'ona" },
+                    namangan: { lat: 41.0011, lon: 71.6725, name: 'Namangan' },
+                    khiva: { lat: 41.3785, lon: 60.3640, name: 'Xiva' },
+                    nukus: { lat: 42.4647, lon: 59.6022, name: 'Nukus' },
+                    termiz: { lat: 37.2242, lon: 67.2783, name: 'Termiz' },
+                    qarshi: { lat: 38.8606, lon: 65.7891, name: 'Qarshi' },
+                    guliston: { lat: 40.4897, lon: 68.7842, name: 'Guliston' },
+                    jizzakh: { lat: 40.1158, lon: 67.8422, name: 'Jizzax' },
+                    navoiy: { lat: 40.0844, lon: 65.3792, name: 'Navoiy' }
+                };
+
+                this.init();
+            }
+
+            async init() {
+                try {
+                    // Request geolocation
+                    const position = await this.getCurrentPosition();
+                    this.latitude = position.coords.latitude;
+                    this.longitude = position.coords.longitude;
+                    
+                    // Get location name
+                    await this.getLocationName();
+                    
+                    // Get prayer times
+                    await this.getPrayerTimes();
+                    
+                    // Start countdown
+                    this.startCountdown();
+                    
+                } catch (error) {
+                    console.log('Geolocation error:', error);
+                    this.locationSpan.textContent = 'Joylashuv ruxsati berilmadi';
+                    this.regionSelector.classList.remove('hidden');
+                    
+                    // Listen for region selection
+                    this.regionDropdown.addEventListener('change', (e) => {
+                        this.handleRegionSelect(e.target.value);
+                    });
+                }
+            }
+
+            getCurrentPosition() {
+                return new Promise((resolve, reject) => {
+                    if (!navigator.geolocation) {
+                        reject(new Error('Geolocation not supported'));
+                    } else {
+                        navigator.geolocation.getCurrentPosition(resolve, reject);
+                    }
+                });
+            }
+
+            async getLocationName() {
+                try {
+                    const response = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${this.latitude}&lon=${this.longitude}`
+                    );
+                    const data = await response.json();
+                    
+                    this.locationName = data.address.city || 
+                                       data.address.town || 
+                                       data.address.village || 
+                                       data.address.county || 
+                                       'Noma\'lum joy';
+                    
+                    this.locationSpan.textContent = this.locationName;
+                } catch (error) {
+                    console.error('Reverse geocoding error:', error);
+                    this.locationSpan.textContent = `Lat: ${this.latitude.toFixed(2)}, Lon: ${this.longitude.toFixed(2)}`;
+                }
+            }
+
+            async getPrayerTimes() {
+                try {
+                    const date = new Date();
+                    const day = date.getDate();
+                    const month = date.getMonth() + 1;
+                    const year = date.getFullYear();
+
+                    let url;
+                    if (this.latitude && this.longitude) {
+                        url = `https://api.aladhan.com/v1/timings/${day}-${month}-${year}?latitude=${this.latitude}&longitude=${this.longitude}&method=2`;
+                    } else {
+                        // Fallback to Tashkent if no coordinates
+                        url = `https://api.aladhan.com/v1/timings/${day}-${month}-${year}?latitude=41.2995&longitude=69.2401&method=2`;
+                    }
+
+                    const response = await fetch(url);
+                    const data = await response.json();
+
+                    if (data.code === 200) {
+                        this.fajrTime = data.data.timings.Fajr;
+                        this.maghribTime = data.data.timings.Maghrib;
+
+                        this.fajrElement.textContent = this.fajrTime;
+                        this.maghribElement.textContent = this.maghribTime;
+                    }
+                } catch (error) {
+                    console.error('Prayer times error:', error);
+                    this.fajrElement.textContent = '--:--';
+                    this.maghribElement.textContent = '--:--';
+                }
+            }
+
+            handleRegionSelect(regionKey) {
+                if (regionKey && this.regions[regionKey]) {
+                    const region = this.regions[regionKey];
+                    this.latitude = region.lat;
+                    this.longitude = region.lon;
+                    this.locationName = region.name;
+                    this.locationSpan.textContent = this.locationName;
+                    
+                    this.getPrayerTimes();
+                    this.startCountdown();
+                }
+            }
+
+            startCountdown() {
+                if (this.countdownInterval) {
+                    clearInterval(this.countdownInterval);
+                }
+
+                this.countdownInterval = setInterval(() => {
+                    this.updateCountdown();
+                }, 1000);
+                
+                this.updateCountdown();
+            }
+
+            updateCountdown() {
+                if (!this.fajrTime || !this.maghribTime) return;
+
+                const now = new Date();
+                const currentHour = now.getHours();
+                const currentMinute = now.getMinutes();
+                const currentSecond = now.getSeconds();
+
+                // Parse prayer times
+                const fajrParts = this.fajrTime.split(':');
+                const maghribParts = this.maghribTime.split(':');
+
+                const fajrDate = new Date(now);
+                fajrDate.setHours(parseInt(fajrParts[0]), parseInt(fajrParts[1]), 0);
+
+                const maghribDate = new Date(now);
+                maghribDate.setHours(parseInt(maghribParts[0]), parseInt(maghribParts[1]), 0);
+
+                // Determine next prayer
+                let nextPrayer, targetTime;
+
+                if (now < fajrDate) {
+                    nextPrayer = 'Saharlik';
+                    targetTime = fajrDate;
+                    this.countdownTitle.textContent = 'Saharlikka qolgan vaqt';
+                } else if (now < maghribDate) {
+                    nextPrayer = 'Iftorlik';
+                    targetTime = maghribDate;
+                    this.countdownTitle.textContent = 'Iftorlikka qolgan vaqt';
+                } else {
+                    // Next day's Fajr
+                    nextPrayer = 'Ertangi saharlik';
+                    const tomorrow = new Date(now);
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    tomorrow.setHours(parseInt(fajrParts[0]), parseInt(fajrParts[1]), 0);
+                    targetTime = tomorrow;
+                    this.countdownTitle.textContent = 'Ertangi saharlikka qolgan vaqt';
+                }
+
+                this.nextPrayerText.textContent = `Keyingi vaqt: ${nextPrayer}`;
+
+                // Calculate time difference
+                const diffMs = targetTime - now;
+                
+                if (diffMs <= 0) {
+                    // Time has come
+                    if (nextPrayer === 'Iftorlik') {
+                        this.playAzan();
+                    }
+                    this.getPrayerTimes(); // Refresh times
+                    return;
+                }
+
+                const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                const diffSeconds = Math.floor((diffMs % (1000 * 60)) / 1000);
+
+                this.hoursElement.textContent = diffHours.toString().padStart(2, '0');
+                this.minutesElement.textContent = diffMinutes.toString().padStart(2, '0');
+                this.secondsElement.textContent = diffSeconds.toString().padStart(2, '0');
+            }
+
+            playAzan() {
+                this.azanAudio.play().catch(error => {
+                    console.log('Audio playback failed:', error);
+                });
+            }
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.app = new RamazonApp();
+        });
+
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').catch(error => {
+                    console.log('ServiceWorker registration failed:', error);
+                });
+            });
+        }
+
+        // Simple service worker code (inline)
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE_NAME = 'ramazon-cache-v1';
+                const urlsToCache = [
+                    '/',
+                    '/style.css',
+                    '/script.js',
+                    '/manifest.json'
+                ];
+
+                self.addEventListener('install', event => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME)
+                            .then(cache => cache.addAll(urlsToCache))
+                    );
+                });
+
+                self.addEventListener('fetch', event => {
+                    event.respondWith(
+                        caches.match(event.request)
+                            .then(response => response || fetch(event.request))
+                    );
+                });
+            `;
+
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(url).catch(() => {});
+        }
+    </script>
+
+    <!-- Inline manifest.json -->
+    <script>
+        const manifest = {
+            "name": "Ramazon Muborak",
+            "short_name": "Ramazon",
+            "description": "Saharlik va iftorlik vaqtlari",
+            "start_url": "/",
+            "display": "standalone",
+            "theme_color": "#1a2a3a",
+            "background_color": "#0a1a2a",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23d4af37'/%3E%3Ctext x='50' y='70' font-size='50' text-anchor='middle' fill='%230a1928'%3E☪️%3C/text%3E%3C/svg%3E",
+                    "sizes": "192x192",
+                    "type": "image/svg+xml"
+                }
+            ]
+        };
+
+        // Create manifest link
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+    </script>
+</body>
+</html>
